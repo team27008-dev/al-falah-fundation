@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Member Login</title>
+</head>
+<body>
+
+<h3>Member Login</h3>
+
+<input type="email" id="email" placeholder="Email"><br><br>
+<input type="password" id="password" placeholder="Password"><br><br>
+<button onclick="login()">Login</button>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyCxIS0H5lUjo2y7ZIewYcY5fnoxbnN7wPA",
+  authDomain: "al-falah-fundation.firebaseapp.com",
+  projectId: "al-falah-fundation"
+});
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+function login(){
+  const email = email.value;
+  const password = password.value;
+
+  auth.signInWithEmailAndPassword(email, password)
+    .then(res => {
+      const uid = res.user.uid;
+      db.collection("members").doc(uid).get().then(doc=>{
+        if(doc.exists){
+          window.location.href = "member-dashboard.html";
+        } else {
+          alert("Member data not found");
+        }
+      })
+    })
+    .catch(err => alert(err.message));
+}
+</script>
+
+</body>
+</html>

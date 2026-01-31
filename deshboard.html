@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f5f5f5;
+    }
+    header {
+      background: #0d6efd;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    nav {
+      display: flex;
+      background: #ffffff;
+      border-bottom: 1px solid #ddd;
+    }
+    nav a {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      text-decoration: none;
+      color: #0d6efd;
+      font-weight: bold;
+    }
+    nav a:hover {
+      background: #f0f0f0;
+    }
+    .container {
+      padding: 15px;
+    }
+    .card {
+      background: white;
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.1);
+      text-align: center;
+      font-size: 18px;
+    }
+    .logout {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      margin-top: 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h3>Admin Dashboard</h3>
+  <button class="logout" onclick="logout()">Logout</button>
+</header>
+
+<nav>
+  <a href="dashboard.html">Dashboard</a>
+  <a href="members.html">Members</a>
+  <a href="deposits.html">Deposits</a>
+</nav>
+
+<div class="container">
+  <div class="card">
+    মোট সদস্য <br>
+    <strong id="totalMembers">0</strong>
+  </div>
+
+  <div class="card">
+    মোট জমা <br>
+    ৳ <strong id="totalDeposit">0</strong>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCxIS0H5lUjo2y7ZIewYcY5fnoxbnN7wPA",
+    authDomain: "al-falah-fundation.firebaseapp.com",
+    projectId: "al-falah-fundation",
+    storageBucket: "al-falah-fundation.appspot.com",
+    messagingSenderId: "1035339461193",
+    appId: "1:1035339461193:web:fc99b5e13e965174870598"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  // 🔐 Login Guard
+  auth.onAuthStateChanged(user => {
+    if (!user) {
+      window.location.href = "index.html";
+    }
+  });
+
+  // 👥 Total Members
+  db.collection("members").onSnapshot(snapshot => {
+    document.getElementById("totalMembers").innerText = snapshot.size;
+  });
+
+  // 💰 Total Deposit
+  db.collection("deposits").onSnapshot(snapshot => {
+    let total = 0;
+    snapshot.forEach(doc => {
+      total += doc.data().amount;
+    });
+    document.getElementById("totalDeposit").innerText = total;
+  });
+
+  function logout() {
+    auth.signOut().then(() => {
+      window.location.href = "index.html";
+    });
+  }
+</script>
+
+</body>
+</html>

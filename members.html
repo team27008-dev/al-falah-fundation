@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <title>Members</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+    }
+    header {
+      background: #0d6efd;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    .container {
+      padding: 15px;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    button {
+      background: #198754;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    .card {
+      background: white;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h3>সদস্য ব্যবস্থাপনা</h3>
+</header>
+
+<div class="container">
+
+  <h4>নতুন সদস্য যোগ করুন</h4>
+
+  <input type="text" id="name" placeholder="নাম">
+  <input type="text" id="memberNo" placeholder="সদস্য নম্বর">
+  <input type="text" id="phone" placeholder="মোবাইল নম্বর">
+  <input type="text" id="address" placeholder="ঠিকানা">
+
+  <button onclick="addMember()">সদস্য যোগ করুন</button>
+
+  <hr>
+
+  <h4>সদস্য তালিকা</h4>
+  <div id="memberList"></div>
+
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCxIS0H5lUjo2y7ZIewYcY5fnoxbnN7wPA",
+    authDomain: "al-falah-fundation.firebaseapp.com",
+    projectId: "al-falah-fundation",
+    storageBucket: "al-falah-fundation.appspot.com",
+    messagingSenderId: "1035339461193",
+    appId: "1:1035339461193:web:fc99b5e13e965174870598"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  // 🔐 Login Guard
+  auth.onAuthStateChanged(user => {
+    if (!user) {
+      window.location.href = "index.html";
+    }
+  });
+
+  // ➕ Add Member
+  function addMember() {
+    const name = document.getElementById("name").value;
+    const memberNo = document.getElementById("memberNo").value;
+    const phone = document.getElementById("phone").value;
+    const address = document.getElementById("address").value;
+
+    if (!name || !memberNo) {
+      alert("নাম ও সদস্য নম্বর আবশ্যক");
+      return;
+    }
+
+    db.collection("members").add({
+      name: name,
+      memberNo: memberNo,
+      phone: phone,
+      address: address,
+      createdAt: new Date()
+    }).then(() => {
+      alert("সদস্য যোগ হয়েছে ✅");
+      document.getElementById("name").value = "";
+      document.getElementById("memberNo").value = "";
+      document.getElementById("phone").value = "";
+      document.getElementById("address").value = "";
+    });
+  }
+
+  // 📋 Load Members
+  db.collection("members")
+    .orderBy("createdAt", "desc")
+    .onSnapshot(snapshot => {
+      let html = "";
+      snapshot.forEach(doc => {
+        const m = doc.data();
+        html += `
+          <div class="card">
+            <strong>${m.name}</strong><br>
+            সদস্য নং: ${m.memberNo}<br>
+            মোবাইল: ${m.phone || "-"}<br>
+            ঠিকানা: ${m.address || "-"}
+          </div>
+        `;
+      });
+      document.getElementById("memberList").innerHTML = html;
+    });
+</script>
+
+</body>
+</html>

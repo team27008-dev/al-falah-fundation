@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Member Dashboard</title>
+</head>
+<body>
+
+<h3>My Profile</h3>
+<div id="profile"></div>
+
+<h3>My Deposits</h3>
+<ul id="deposits"></ul>
+
+<button onclick="logout()">Logout</button>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyCxIS0H5lUjo2y7ZIewYcY5fnoxbnN7wPA",
+  authDomain: "al-falah-fundation.firebaseapp.com",
+  projectId: "al-falah-fundation"
+});
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+auth.onAuthStateChanged(user=>{
+  if(!user){
+    location.href="member-login.html";
+    return;
+  }
+
+  const uid = user.uid;
+
+  // Profile
+  db.collection("members").doc(uid).get().then(doc=>{
+    const d = doc.data();
+    profile.innerHTML = `
+      Name: ${d.name}<br>
+      Phone: ${d.phone}<br>
+      Email: ${d.email}
+    `;
+  });
+
+  // Deposits
+  db.collection("deposits")
+    .where("memberId","==",uid)
+    .get()
+    .then(snapshot=>{
+      snapshot.forEach(doc=>{
+        const d = doc.data();
+        deposits.innerHTML += `<li>৳${d.amount} - ${d.date}</li>`;
+      });
+    });
+});
+
+function logout(){
+  auth.signOut().then(()=>{
+    location.href="member-login.html";
+  });
+}
+</script>
+
+</body>
+</html>

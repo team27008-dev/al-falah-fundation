@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <title>Deposit Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+    }
+    header {
+      background: #0d6efd;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    .container {
+      padding: 15px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    button {
+      background: #0d6efd;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    .card {
+      background: white;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+    }
+    .total {
+      background: #198754;
+      color: white;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      text-align: center;
+      font-size: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h3>জমা ব্যবস্থাপনা</h3>
+</header>
+
+<div class="container">
+
+  <div class="total">
+    মোট জমা: ৳ <span id="totalAmount">0</span>
+  </div>
+
+  <h4>নতুন জমা যোগ করুন</h4>
+
+  <select id="memberSelect">
+    <option value="">-- সদস্য নির্বাচন করুন --</option>
+  </select>
+
+  <input type="number" id="amount" placeholder="জমার পরিমাণ">
+  <input type="month" id="month">
+
+  <button onclick="addDeposit()">জমা যোগ করুন</button>
+
+  <hr>
+
+  <h4>জমার তালিকা</h4>
+  <div id="depositList"></div>
+
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCxIS0H5lUjo2y7ZIewYcY5fnoxbnN7wPA",
+    authDomain: "al-falah-fundation.firebaseapp.com",
+    projectId: "al-falah-fundation",
+    storageBucket: "al-falah-fundation.appspot.com",
+    messagingSenderId: "1035339461193",
+    appId: "1:1035339461193:web:fc99b5e13e965174870598"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  // 🔐 Login Guard
+  auth.onAuthStateChanged(user => {
+    if (!user) {
+      window.location.href = "index.html";
+    }
+  });
+
+  // 👥 Load Members in Dropdown
+  db.collection("members").get().then(snapshot => {
+    snapshot.forEach(doc => {
+      const m = doc.data();
+      const opt = document.createElement("option");
+      opt.value = m.memberNo;
+      opt.text = `${m.name} (${m.memberNo})`;
+      document.getElementById("memberSelect").appendChild(opt);
+    });
+  });
+
+  // ➕ Add Deposit
+  function addDeposit() {
+    const memberNo = document.getElementById("memberSelect").value;
+    const amount = document.getElementById("amount").value;
+    const month = document.getElementById("month").value;
+
+    if (!memberNo || !amount || !month) {
+      alert("সব তথ্য দিন");
+      return;
+    }
+
+    db.collection("deposits").add({
+      memberNo: memberNo,
+      amount: Number(amount),
+      month: month,
+      createdAt: new Date()
+    }).then(() => {
+      alert("জমা যোগ হয়েছে ✅");
+      document.getElementById("amount").value = "";
+    });
+  }
+
+  // 📋 Load Deposits + Total
+  db.collection("deposits")
+    .orderBy("createdAt", "desc")
+    .onSnapshot(snapshot => {
+      let html = "";
+      let total = 0;
+
+      snapshot.forEach(doc => {
+        const d = doc.data();
+        total += d.amount;
+        html += `
+          <div class="card">
+            সদস্য নং: ${d.memberNo}<br>
+            মাস: ${d.month}<br>
+            পরিমাণ: ৳ ${d.amount}
+          </div>
+        `;
+      });
+
+      document.getElementById("depositList").innerHTML = html;
+      document.getElementById("totalAmount").innerText = total;
+    });
+</script>
+
+</body>
+</html>
